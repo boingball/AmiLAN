@@ -6,9 +6,15 @@
 #define AMILAN_PAYLOAD 512
 #define AMILAN_FRAME (AMILAN_HEADER + AMILAN_PAYLOAD)
 /* Monotonic 50 Hz ticks; unsigned subtraction handles clock wrap. */
+#ifndef AMILAN_CONNECT_TICKS
 #define AMILAN_CONNECT_TICKS 500
+#endif
+#ifndef AMILAN_IDLE_TICKS
 #define AMILAN_IDLE_TICKS 750
+#endif
+#ifndef AMILAN_STALL_TICKS
 #define AMILAN_STALL_TICKS 500
+#endif
 enum amilan_reason { AMILAN_NORMAL, AMILAN_BAD_PACKET, AMILAN_TIMEOUT,
  AMILAN_FULL, AMILAN_IO_ERROR, AMILAN_BACKPRESSURE, AMILAN_REJECTED };
 struct amilan_packet { uint16_t len; uint8_t type; uint8_t data[AMILAN_PAYLOAD]; };

@@ -7,7 +7,7 @@ SOURCES := $(CORE) host/socket.c
 HEADERS := $(wildcard include/amilan/*.h)
 OBJECTS := $(patsubst %.c,build/%.o,$(SOURCES))
 TESTS := protocol stream host discovery amiga zlib
-.PHONY: all test test-sanitize check-amiga example clean
+.PHONY: all test test-sanitize check-amiga check-windows example clean
 all: build/libamilan.a
 build/%.o: %.c $(HEADERS)
 	@mkdir -p $(dir $@)
@@ -53,6 +53,11 @@ build/amiga/%.o: %.c $(HEADERS)
 build/amiga/libamilan.a: $(AMIGA_OBJ)
 	$(M68K_AR) rcs $@ $^
 check-amiga: build/amiga/libamilan.a
+WIN_CC ?= x86_64-w64-mingw32-gcc
+check-windows: build/windows/echo.exe
+build/windows/echo.exe: examples/echo.c $(CORE) win/socket.c $(HEADERS)
+	@mkdir -p $(dir $@)
+	$(WIN_CC) $(CPPFLAGS) $(CFLAGS) -o $@ $(filter %.c,$^) -static -lws2_32 -lwinpthread
 example: build/echo
 build/echo: examples/echo.c build/libamilan.a $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ $< build/libamilan.a

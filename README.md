@@ -9,7 +9,7 @@ extraction, not a new networking stack.
 
 | Layer | Responsibility |
 | --- | --- |
-| `socket.h`, `host/socket.c`, `amiga/socket.c` | Lazy socket lifecycle, non-blocking TCP and UDP, listen/connect/accept, readiness, optional TCP_NODELAY, fixed socket buffers, IPv4 interfaces and broadcasts |
+| `socket.h`, `host/socket.c`, `win/socket.c`, `amiga/socket.c` | Lazy socket lifecycle, non-blocking TCP and UDP, listen/connect/accept, readiness, optional TCP_NODELAY, fixed socket buffers, IPv4 interfaces and broadcasts |
 | `protocol.h` | Endian helpers, strict IPv4 parsing, FNV-1a, eight-byte framing with application signature/version and optional validator |
 | `stream.h` | One bounded peer, fragmented frame reconstruction, partial I/O, backpressure, disconnect reasons and connect/idle/stall deadlines |
 | `host.h` | Seven remote connection slots (`AMILAN_CONNECTIONS`, a game may build with its own), one accept attempt per call, excess-connection rejection, slot reuse and closed-ID bitmask |
@@ -29,9 +29,12 @@ AmiLAN intentionally does not impose a HELLO/WELCOME payload or session protocol
 make all test example       # Linux/POSIX library, tests, echo example
 make test-sanitize         # same suite with ASan and UBSan
 make check-amiga            # freestanding m68k archive; requires cross compiler
+make check-windows          # the echo example as a Windows program; requires MinGW-w64
 ```
 
-The Linux backend uses POSIX sockets, select and ioctl. Tests include real
+The Linux backend uses POSIX sockets, select and ioctl; the Windows one is Winsock 2.
+A build can set its own `AMILAN_CONNECT_TICKS`, `AMILAN_IDLE_TICKS` and
+`AMILAN_STALL_TICKS`. Tests include real
 loopback TCP/UDP, deterministic injected short I/O and a mocked AmiTCP v4 socket
 register ABI. `make check-amiga` compiles the actual Amiga backend with
 `m68k-linux-gnu-gcc -m68020-60`; `M68K_CC` and `M68K_AR` can select another

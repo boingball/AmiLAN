@@ -79,5 +79,9 @@ int main(void)
     reset(&p);p.connecting=1;connect_result=-1;assert(!amilan_peer_poll(&api,&p,0,receive,0));
     reset(&p);p.born=p.last_packet=0xfffffff0u;
     assert(amilan_peer_poll(&api,&p,0xfffffff0u+749u,receive,0));assert(!amilan_peer_poll(&api,&p,0xfffffff0u+750u,receive,0));
+    /* Our own long stall is not the other side's silence: read and send what waited first. */
+    reset(&p);n.type=TEST_PING;n.len=4;amilan_encode(input,sizeof(input),&n);in_len=12;assert(amilan_peer_queue(&p,&n,0));
+    assert(amilan_peer_poll(&api,&p,5000,receive,0)&&callbacks==1&&!p.tx_len&&p.last_packet==5000);
+    assert(!amilan_peer_poll(&api,&p,5750,receive,0)&&p.reason==AMILAN_TIMEOUT);
     puts("bounded stream/short I/O/timeout tests passed");return 0;
 }

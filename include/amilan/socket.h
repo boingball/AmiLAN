@@ -5,7 +5,14 @@
 #include <stdint.h>
 #define AMILAN_AGAIN (-2)
 #define AMILAN_SOCKET_BUFFER 4096
+/* Addresses searched from (a Windows PC has many, most of them virtual). */
+#ifndef AMILAN_INTERFACES
+#ifdef _WIN32
+#define AMILAN_INTERFACES 16
+#else
 #define AMILAN_INTERFACES 4
+#endif
+#endif
 /* Remote connection slots a host takes (a game for eight is the host and
  * seven more); also the listen backlog. A game may build with its own. */
 #ifndef AMILAN_CONNECTIONS
