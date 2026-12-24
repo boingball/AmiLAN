@@ -40,10 +40,6 @@ int amilan_peer_poll(struct amilan_socket_api *api, struct amilan_peer *p, uint3
         if (!n) return 1;
         p->connecting = 0; p->last_packet = p->last_progress = now;
     }
-    if ((uint32_t)(now - p->last_packet) >= AMILAN_IDLE_TICKS ||
-        (p->tx_len && (uint32_t)(now - p->last_progress) >= AMILAN_STALL_TICKS)) {
-        reason = AMILAN_TIMEOUT; goto close;
-    }
     while (p->tx_len && bytes < AMILAN_POLL_BYTES) {
         need = p->tx_len;
         if (need > AMILAN_POLL_BYTES - bytes) need = AMILAN_POLL_BYTES - bytes;
@@ -76,6 +72,13 @@ int amilan_peer_poll(struct amilan_socket_api *api, struct amilan_peer *p, uint3
         if (n < 0 || (unsigned)n > need) goto close;
         if (!n) { reason = p->rx_len ? AMILAN_BAD_PACKET : AMILAN_NORMAL; goto close; }
         p->rx_len = (uint16_t)(p->rx_len + n); bytes += (unsigned)n;
+    }
+    /* A renderer/OS stall may leave valid traffic buffered in the socket.
+     * Service it before deciding the link is dead, and let a queued send
+     * make progress before applying the write-stall deadline. */
+    if ((uint32_t)(now - p->last_packet) >= AMILAN_IDLE_TICKS ||
+        (p->tx_len && (uint32_t)(now - p->last_progress) >= AMILAN_STALL_TICKS)) {
+        reason = AMILAN_TIMEOUT; goto close;
     }
     return 1;
 close:
